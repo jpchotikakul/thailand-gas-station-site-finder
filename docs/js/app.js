@@ -305,6 +305,16 @@
       attribution: "Tiles © Esri",
     });
     osmLayer.addTo(map);
+    const legend = document.querySelector(".map-legend");
+    if (legend && !legend.querySelector(".brand-key")) {
+      const key = document.createElement("div");
+      key.className = "brand-key";
+      key.innerHTML = [
+        ["ptt", "PTT"], ["bcp", "บางจาก"], ["shell", "Shell"], ["pt", "PT"],
+        ["esso", "Esso"], ["caltex", "Caltex"], ["unknown", "Unbranded"],
+      ].map(([k, lab]) => `<span class="brand-pin brand-${k} mini"><span>${lab}</span></span>`).join("");
+      legend.appendChild(key);
+    }
     cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 48, spiderfyOnMaxZoom: true });
     map.addLayer(cluster);
     ringLayer = L.layerGroup().addTo(map);
@@ -327,6 +337,46 @@
 
   function colorFor(band) {
     return band === "high" ? "#3dcc7a" : band === "medium" ? "#e0b33a" : band === "low" ? "#e15b4d" : "#7a8792";
+  }
+
+  const STATION_BRANDS = [
+    { key: "ptt", label: "PTT", test: (n, raw) => /ป\.?\s*ต\.?\s*ท|ปตท|ptt/.test(n) || /ป\.?\s*ต\.?\s*ท/.test(raw) },
+    { key: "bcp", label: "บางจาก", test: (n, raw) => n.includes("bangchak") || n.includes("bcp") || raw.includes("บางจาก") },
+    { key: "shell", label: "Shell", test: (n, raw) => n.includes("shell") || raw.includes("เชลล์") || raw.includes("เชล") },
+    { key: "esso", label: "Esso", test: (n, raw) => n.includes("esso") || n.includes("exxon") || raw.includes("เอสโซ") },
+    { key: "caltex", label: "Caltex", test: (n, raw) => n.includes("caltex") || raw.includes("คาลเท") },
+    { key: "susco", label: "Susco", test: (n, raw) => n.includes("susco") || raw.includes("ซัสโก") },
+    { key: "pure", label: "Pure", test: (n, raw) => n.includes("pure") || raw.includes("เพียว") },
+    { key: "pt", label: "PT", test: (n, raw) => /(^|[^a-z])pt([^a-z]|$)/.test(n) || raw.includes("พีที") || n.includes("ptg") },
+  ];
+
+  function stationBrand(s) {
+    const raw = `${s.brand || ""} ${s.name || ""}`.trim();
+    const n = raw.toLowerCase();
+    for (const b of STATION_BRANDS) {
+      if (b.test(n, raw)) return b;
+    }
+    const named = (s.name || "").trim();
+    if (named && !/^fuel/i.test(named) && named.toLowerCase() !== "lpg") {
+      const label = named.length > 9 ? named.slice(0, 8) + "…" : named;
+      return { key: "other", label };
+    }
+    return { key: "unknown", label: "FUEL" };
+  }
+
+  function stationIcon(s) {
+    const b = stationBrand(s);
+    const wide = b.label.length > 4;
+    const w = wide ? 62 : 46;
+    const h = 24;
+    const html = `<div class="brand-pin brand-${b.key}"><span>${escapeHtml(b.label)}</span></div>`;
+    return L.divIcon({
+      className: "brand-pin-wrap",
+      html,
+      iconSize: [w, h],
+      iconAnchor: [w / 2, h / 2],
+      popupAnchor: [0, -h / 2],
+    });
   }
 
   function markerIcon(rec) {
@@ -368,8 +418,10 @@
       if (s.distance_km == null) return;
       // We don't have competitor coordinates in the slim payload — skip pins if absent.
       if (s.lat == null) return;
-      L.circleMarker([s.lat, s.lon], { radius: 5, color: "#333", fillColor: "#f5f0e6", fillOpacity: 1, weight: 1 })
-        .bindTooltip((s.brand || s.name || "Station") + " · " + s.distance_km + " km")
+      const brand = stationBrand(s);
+      const label = (s.brand || s.name || "Station");
+      L.marker([s.lat, s.lon], { icon: stationIcon(s), zIndexOffset: 400, title: label })
+        .bindTooltip(brand.label + " · " + label + " · " + s.distance_km + " km")
         .addTo(compLayer);
     });
   }
