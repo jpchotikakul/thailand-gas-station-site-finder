@@ -71,7 +71,9 @@
   let shortlist = new Set(JSON.parse(localStorage.getItem(SHORTLIST_KEY) || "[]"));
   let lang = localStorage.getItem(LANG_KEY) || "en";
   let selectedId = null;
-  let map, cluster, osmLayer, satLayer, ringLayer, compLayer;
+  let map, cluster, ringLayer, compLayer;
+  let baseLayers = {};
+  let currentBase = null;
   let markersById = new Map();
   const roadTypes = new Set();
 
@@ -301,15 +303,48 @@
   /* ---------- map ---------- */
   function initMap() {
     map = L.map("map", { zoomControl: true, attributionControl: true }).setView([13.5, 101.2], 6);
-    osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    });
-    satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 19,
-      attribution: "Tiles © Esri",
-    });
-    osmLayer.addTo(map);
+    baseLayers = {
+      osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }),
+      light: L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: "abcd",
+      }),
+      dark: L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: "abcd",
+      }),
+      voyager: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: "abcd",
+      }),
+      streets: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Tiles © Esri",
+      }),
+      sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Tiles © Esri",
+      }),
+      hybrid: L.layerGroup([
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }),
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }),
+      ]),
+      topo: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+        maxZoom: 17,
+        attribution: 'Map data: &copy; OpenStreetMap, SRTM | Map style: &copy; OpenTopoMap',
+      }),
+    };
+    const saved = localStorage.getItem("tgsf-basemap");
+    const start = baseLayers[saved] ? saved : "osm";
+    currentBase = baseLayers[start].addTo(map);
+    const picker = document.querySelector(".basemap-toggle select");
+    if (picker) picker.value = start;
     const legend = document.querySelector(".map-legend");
     if (legend && !legend.querySelector(".brand-key")) {
       const key = document.createElement("div");
@@ -330,19 +365,16 @@
     ringLayer = L.layerGroup().addTo(map);
     compLayer = L.layerGroup().addTo(map);
 
-    document.querySelectorAll(".basemap-toggle button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".basemap-toggle button").forEach((b) => b.classList.remove("on"));
-        btn.classList.add("on");
-        if (btn.dataset.base === "sat") {
-          map.removeLayer(osmLayer);
-          satLayer.addTo(map);
-        } else {
-          map.removeLayer(satLayer);
-          osmLayer.addTo(map);
-        }
+    const picker = document.querySelector(".basemap-toggle select");
+    if (picker) {
+      picker.addEventListener("change", () => {
+        const next = baseLayers[picker.value];
+        if (!next || next === currentBase) return;
+        if (currentBase) map.removeLayer(currentBase);
+        currentBase = next.addTo(map);
+        localStorage.setItem("tgsf-basemap", picker.value);
       });
-    });
+    }
   }
 
   function colorFor(band) {
