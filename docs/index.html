@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-  <link rel="stylesheet" href="css/app.css?v=20261129e" />
+  <link rel="stylesheet" href="css/app.css?v=20261129f" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect rx='12' width='64' height='64' fill='%230e7c66'/><path fill='white' d='M18 44V20h8l8 12V20h6v24h-8l-8-12v12z'/></svg>" />
 </head>
 <body>
@@ -151,9 +151,18 @@
 
       <div class="map-wrap">
         <div id="map" role="application" aria-label="Map of candidate sites in Thailand"></div>
-        <div class="basemap-toggle" role="group" aria-label="Basemap">
-          <button type="button" class="on" data-base="osm">Map</button>
-          <button type="button" data-base="sat">Satellite</button>
+        <div class="basemap-toggle">
+          <label for="basemap">Map</label>
+          <select id="basemap" aria-label="Map style">
+            <option value="osm">OpenStreetMap</option>
+            <option value="light">Light</option>
+            <option value="voyager">Voyager</option>
+            <option value="dark">Dark</option>
+            <option value="streets">Esri Streets</option>
+            <option value="sat">Satellite</option>
+            <option value="hybrid">Satellite + labels</option>
+            <option value="topo">Terrain</option>
+          </select>
         </div>
         <div class="map-legend">
           <div><span class="dot high"></span> <span data-i18n="leg_high">High potential (70+)</span></div>
@@ -201,6 +210,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="js/score.js"></script>
-  <script src="js/app.js?v=20261129e"></script>
+  <script src="js/app.js?v=20261129f"></script>
 </body>
 </html>
