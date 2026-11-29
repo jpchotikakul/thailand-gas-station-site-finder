@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-  <link rel="stylesheet" href="css/app.css?v=20261129c" />
+  <link rel="stylesheet" href="css/app.css?v=20261129d" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect rx='12' width='64' height='64' fill='%230e7c66'/><path fill='white' d='M18 44V20h8l8 12V20h6v24h-8l-8-12v12z'/></svg>" />
 </head>
 <body>
@@ -159,6 +159,7 @@
           <div><span class="dot high"></span> <span data-i18n="leg_high">High potential (70+)</span></div>
           <div><span class="dot medium"></span> <span data-i18n="leg_med">Medium (45–69)</span></div>
           <div><span class="dot low"></span> <span data-i18n="leg_low">Low (under 45)</span></div>
+          <p class="muted" style="margin:6px 0 0;font-size:11px">Pin color is that site's score. A grouped circle uses the best score inside it (big number); the small number is how many sites.</p>
           <div><span class="dot none"></span> <span data-i18n="leg_unmap">No coordinates</span></div>
           <label class="check" style="margin-top:6px"><input type="checkbox" id="f-rings" checked /> <span data-i18n="show_rings">Rings &amp; competitors on select</span></label>
         </div>
@@ -200,6 +201,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="js/score.js"></script>
-  <script src="js/app.js?v=20261129c"></script>
+  <script src="js/app.js?v=20261129d"></script>
 </body>
 </html>
