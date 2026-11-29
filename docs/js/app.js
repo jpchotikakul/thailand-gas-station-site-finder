@@ -211,6 +211,7 @@
       compRadius: $("f-comp-radius").value,
       compMax: num($("f-comp-max").value),
       source: $("f-source").value,
+      tenure: $("f-tenure") ? $("f-tenure").value : "",
       photos: $("f-photos").checked,
       verified: $("f-verified").checked,
       shortlistOnly: $("f-shortlist").checked,
@@ -259,6 +260,10 @@
       if (c == null || c > f.compMax) return false;
     }
     if (f.source && rec.source !== f.source && !(rec.sources || []).includes(f.source)) return false;
+    if (f.tenure) {
+      const t = rec.tenure || "sale";
+      if (t !== f.tenure) return false;
+    }
     if (f.photos && !(rec.photos && rec.photos.length)) return false;
     if (f.verified) {
       const cst = statusOf(rec.coordinates);
@@ -451,7 +456,10 @@
       const loc = [rec.subdistrict, rec.district, rec.province_th || rec.province].filter(Boolean).join(", ");
       const facts = [
         rec.area_display || (val(rec.area_rai) != null ? fmtNum(val(rec.area_rai), 2) + " rai" : null),
-        val(rec.price_thb) != null ? fmtMoney(val(rec.price_thb)) : null,
+        val(rec.price_thb) != null
+          ? fmtMoney(val(rec.price_thb)) + ((rec.price_period === "month" || rec.tenure === "lease") ? "/mo" : "")
+          : null,
+        (rec.tenure === "lease") ? (lang === "th" ? "ให้เช่า" : "Lease") : null,
       ].filter(Boolean).join(" · ");
       return `<article class="card ${rec.id === selectedId ? "active" : ""}" data-id="${escapeAttr(rec.id)}">
         <div class="thumb" ${thumb}></div>
@@ -560,7 +568,8 @@
         </div>
         ${rec.pin_quality?.suspect ? `<div class="pin-warning"><strong>${badge("suspect")}</strong> ${escapeHtml((rec.coordinates && rec.coordinates.suspect_reason) || (rec.pin_quality.reasons || []).join(" ") || (lang === "th" ? "หมุดนี้อยู่บนหรือใกลถนนหรือทางแยกใน OpenStreetMap อาจเป็นหมุดที่ผู้ขายปักบนถนน ไม่ใช่จุดศูนย์กลางแปลง" : "This pin sits on or next to an OpenStreetMap road or junction, so it may be a seller pin on the carriageway rather than the parcel. Road distances and nearby counts are shown with reduced confidence."))}</div>` : ""}
         <div class="kv">
-          ${kv("Asking price", rec.price_thb, fmtMoneyFull)}
+          ${kv(rec.tenure === "lease" ? "Monthly rent" : "Asking price", rec.price_thb, (v) => fmtMoneyFull(v) + (rec.tenure === "lease" ? " / month" : ""))}
+          ${rec.tenure === "lease" ? `<div class="item"><div class="k">Tenure</div><div class="v">For lease</div></div>` : ""}
           ${kv("Price per rai", rec.price_per_rai, fmtMoneyFull)}
           ${kv("Land area", rec.area_rai, (v) => rec.area_display || fmtNum(v, 2) + " rai")}
           ${kv("Road frontage", rec.frontage_m, (v) => fmtNum(v, 1) + " m")}
@@ -753,7 +762,7 @@
   }
 
   function bind() {
-    ["f-province","f-district","f-area-min","f-area-max","f-price-min","f-price-max","f-ppr-min","f-ppr-max","f-frontage","f-traffic","f-comp-radius","f-comp-max","f-source","f-photos","f-verified","f-shortlist","f-mapped","f-hide-suspect","f-q","f-sort","f-rings"].forEach((id) => {
+    ["f-province","f-district","f-area-min","f-area-max","f-price-min","f-price-max","f-ppr-min","f-ppr-max","f-frontage","f-traffic","f-comp-radius","f-comp-max","f-source","f-tenure","f-photos","f-verified","f-shortlist","f-mapped","f-hide-suspect","f-q","f-sort","f-rings"].forEach((id) => {
       const el = $(id);
       if (!el) return;
       el.addEventListener("change", () => { if (id === "f-province") fillDistricts(); apply(); });
@@ -780,7 +789,7 @@
     });
     $("btn-back").addEventListener("click", showList);
     $("btn-reset").addEventListener("click", () => {
-      ["f-province","f-district","f-area-min","f-area-max","f-price-min","f-price-max","f-ppr-min","f-ppr-max","f-frontage","f-traffic","f-comp-max","f-source","f-q"].forEach((id) => { $(id).value = ""; });
+      ["f-province","f-district","f-area-min","f-area-max","f-price-min","f-price-max","f-ppr-min","f-ppr-max","f-frontage","f-traffic","f-comp-max","f-source","f-tenure","f-q"].forEach((id) => { $(id).value = ""; });
       $("f-comp-radius").value = "3";
       $("f-score").value = 0; $("f-score-out").textContent = "0";
       $("f-photos").checked = $("f-verified").checked = $("f-shortlist").checked = $("f-mapped").checked = false; if ($("f-hide-suspect")) $("f-hide-suspect").checked = false;

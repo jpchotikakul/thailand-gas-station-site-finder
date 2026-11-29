@@ -134,7 +134,7 @@ def _normalize_photo(url: Optional[str]) -> Optional[str]:
 
 # --------------- DotProperty ---------------
 
-def parse_dotproperty_listing(item: dict, page_url: str, scraped_at: str) -> Optional[dict]:
+def parse_dotproperty_listing(item: dict, page_url: str, scraped_at: str, tenure: str = "sale") -> Optional[dict]:
     if not isinstance(item, dict):
         return None
     node = item.get("item", item)
@@ -168,6 +168,14 @@ def parse_dotproperty_listing(item: dict, page_url: str, scraped_at: str) -> Opt
     frontage, front_ev = parse_frontage_m(title, desc)
     road = parse_road_name(title, desc)
     price = parse_price_thb(offers.get("price") if isinstance(offers, dict) else None)
+    unit_code = ""
+    if isinstance(offers, dict):
+        spec = offers.get("priceSpecification") or {}
+        qty = (spec.get("eligibleQuantity") or {}) if isinstance(spec, dict) else {}
+        unit_code = str(qty.get("unitCode") or "").upper()
+    price_period = "month" if tenure == "lease" or unit_code == "MON" else "sale"
+    if price_period == "month":
+        tenure = "lease"
 
     photo = _normalize_photo(node.get("image"))
     unit_id = _fazwaz_unit_id(photo) or _fazwaz_unit_id(url)
@@ -190,7 +198,13 @@ def parse_dotproperty_listing(item: dict, page_url: str, scraped_at: str) -> Opt
         "scraped_at": scraped_at,
         "external_ids": {"fazwaz_unit": unit_id},
         "collected_from_page": page_url,
-        "price_thb": _field(price, "verified", "Asking price published on the listing.") if price else _empty_field(),
+        "tenure": tenure,
+        "price_period": price_period,
+        "price_thb": _field(
+            price,
+            "verified",
+            "Monthly rent published on the listing." if price_period == "month" else "Asking price published on the listing.",
+        ) if price else _empty_field(),
         "area_sqm": (
             _field(area_sqm, "verified", f"Parsed from listing text: “{area_ev}”.")
             if area_sqm
@@ -222,7 +236,12 @@ def parse_dotproperty_listing(item: dict, page_url: str, scraped_at: str) -> Opt
         else _empty_field()
     )
     rec["area_display"] = format_area(area_sqm) if area_sqm else None
-    if price and area_sqm and area_sqm > 0:
+    if price_period == "month":
+        rec["price_per_rai"] = _empty_field(
+            "unavailable",
+            "Lease listing: price is monthly rent, not a sale price per rai.",
+        )
+    elif price and area_sqm and area_sqm > 0:
         rec["price_per_rai"] = _field(
             round(price / (area_sqm / 1600.0), 0),
             "calculated",
@@ -236,7 +255,7 @@ def parse_dotproperty_listing(item: dict, page_url: str, scraped_at: str) -> Opt
     return rec
 
 
-def collect_dotproperty(max_pages: int, delay: float) -> list[dict]:
+def collect_dotproperty(max_pages: int, delay: float, path: str = "land-for-sale", tenure: str = "sale") -> list[dict]:
     listings: list[dict] = []
     seen_urls: set[str] = set()
     scraped_at = now_iso()
@@ -255,7 +274,7 @@ def collect_dotproperty(max_pages: int, delay: float) -> list[dict]:
             declared_n = None
         added = 0
         for el in block.get("itemListElement") or []:
-            rec = parse_dotproperty_listing(el, page_url, scraped_at)
+            rec = parse_dotproperty_listing(el, page_url, scraped_at, tenure=tenure)
             if not rec:
                 continue
             url = rec["source_url"]
@@ -267,7 +286,7 @@ def collect_dotproperty(max_pages: int, delay: float) -> list[dict]:
         return added, declared_n
 
     # National page first (helps discover popular slugs + a first batch).
-    national = "https://www.dotproperty.co.th/en/land-for-sale"
+    national = f"https://www.dotproperty.co.th/en/{path}"
     log(f"[dotproperty] national {national}")
     res = fetch(national, delay=delay)
     if not res.ok:
@@ -277,11 +296,11 @@ def collect_dotproperty(max_pages: int, delay: float) -> list[dict]:
     else:
         added, declared = add_from_html(res.body, res.final_url, True)
         log(f"  {added} listings, declared total={declared}, title={_title_of(res.body)[:80]}")
-        SOURCE_NOTES["DotProperty"] = f"Public land-for-sale pages (JSON-LD ItemList). National declared total: {declared}."
+        SOURCE_NOTES["DotProperty"] = f"Public {path} pages (JSON-LD ItemList). National declared total: {declared}."
         # a few national pages for freshness, then province pages for coverage
         n_pages = min(max_pages, max(1, ((declared or 30) + 29) // 30))
         for page in range(2, n_pages + 1):
-            url = f"https://www.dotproperty.co.th/en/land-for-sale?page={page}"
+            url = f"https://www.dotproperty.co.th/en/{path}?page={page}"
             r = fetch(url, delay=delay)
             if not r.ok:
                 _note_error("DotProperty", url, r)
@@ -299,7 +318,7 @@ def collect_dotproperty(max_pages: int, delay: float) -> list[dict]:
         declared = None
         if not chosen:
             for s in slugs:
-                url = f"https://www.dotproperty.co.th/en/land-for-sale/{s}"
+                url = f"https://www.dotproperty.co.th/en/{path}/{s}"
                 r = fetch(url, delay=delay)
                 if r.status == 404:
                     continue
@@ -332,7 +351,7 @@ def collect_dotproperty(max_pages: int, delay: float) -> list[dict]:
         last_page = min(max_pages, max(1, (int(total) + 29) // 30))
         start = 2
         for page in range(start, last_page + 1):
-            url = f"https://www.dotproperty.co.th/en/land-for-sale/{chosen}?page={page}"
+            url = f"https://www.dotproperty.co.th/en/{path}/{chosen}?page={page}"
             r = fetch(url, delay=delay)
             if not r.ok:
                 _note_error("DotProperty", url, r)
@@ -348,7 +367,7 @@ def collect_dotproperty(max_pages: int, delay: float) -> list[dict]:
             if a == 0:
                 break
 
-    log(f"[dotproperty] collected {len(listings)} unique listings")
+    log(f"[dotproperty:{path}] collected {len(listings)} unique listings")
     return listings
 
 
@@ -392,6 +411,8 @@ def parse_fazwaz_card(unit_id: str, card: dict, page_url: str, scraped_at: str) 
     rec = {
         "id": f"fazwaz:{uid}",
         "source": "FazWaz",
+        "tenure": "sale",
+        "price_period": "sale",
         "source_url": url,
         "title": title,
         "description": None,
@@ -617,8 +638,11 @@ def collect(max_pages: int = 3, delay: float = 1.25, sources: Optional[list[str]
     sources = sources or ["dotproperty", "fazwaz"]
     groups = []
     if "dotproperty" in sources:
-        groups.append(collect_dotproperty(max_pages, delay))
+        groups.append(collect_dotproperty(max_pages, delay, "land-for-sale", "sale"))
         _dump_partial("dotproperty", groups[-1])
+    if "dotproperty-rent" in sources or "dotproperty" in sources:
+        groups.append(collect_dotproperty(max_pages, delay, "land-for-rent", "lease"))
+        _dump_partial("dotproperty-rent", groups[-1])
     if "fazwaz" in sources:
         groups.append(collect_fazwaz(max_pages, delay))
         _dump_partial("fazwaz", groups[-1])

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-  <link rel="stylesheet" href="css/app.css?v=20261129b" />
+  <link rel="stylesheet" href="css/app.css?v=20261129c" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect rx='12' width='64' height='64' fill='%230e7c66'/><path fill='white' d='M18 44V20h8l8 12V20h6v24h-8l-8-12v12z'/></svg>" />
 </head>
 <body>
@@ -125,6 +125,12 @@
           <div class="field">
             <label for="f-source" data-i18n="source">Data source</label>
             <select id="f-source"><option value="">All</option></select>
+            <label for="f-tenure">Tenure</label>
+            <select id="f-tenure">
+              <option value="">Sale and lease</option>
+              <option value="sale">For sale</option>
+              <option value="lease">For lease</option>
+            </select>
           </div>
           <label class="check"><input type="checkbox" id="f-photos" /> <span data-i18n="has_photos">Has photos</span></label>
           <label class="check"><input type="checkbox" id="f-verified" /> <span data-i18n="verified_only">Listing pin &amp; verified price only</span></label>
@@ -194,6 +200,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="js/score.js"></script>
-  <script src="js/app.js?v=20261129b"></script>
+  <script src="js/app.js?v=20261129c"></script>
 </body>
 </html>
