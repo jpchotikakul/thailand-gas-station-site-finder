@@ -350,22 +350,9 @@
   }
 
   function clusterIcon(group) {
-    const markers = group.getAllChildMarkers();
-    let best = null;
-    let bestBand = null;
-    markers.forEach((m) => {
-      const s = m.options._score;
-      if (s == null) return;
-      if (best == null || s > best) {
-        best = s;
-        bestBand = m.options._band;
-      }
-    });
-    const color = colorFor(bestBand);
     const n = group.getChildCount();
-    const scoreLabel = best != null ? Math.round(best) : "–";
-    const html = `<div class="cluster-pin" style="background:${color}" title="Best score ${scoreLabel} · ${n} sites"><strong>${scoreLabel}</strong><span>${n}</span></div>`;
-    return L.divIcon({ className: "cluster-pin-wrap", html, iconSize: [40, 40], iconAnchor: [20, 20] });
+    const html = `<div class="cluster-pin" title="${n} sites — zoom in to see each score">${n}</div>`;
+    return L.divIcon({ className: "cluster-pin-wrap", html, iconSize: [36, 36], iconAnchor: [18, 18] });
   }
 
   const STATION_BRANDS = [
