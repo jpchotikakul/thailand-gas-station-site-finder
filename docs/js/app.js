@@ -320,7 +320,12 @@
       ].map(([k, lab]) => `<span class="brand-key-item"><img src="img/brands/${k}.png" alt="" width="16" height="16"><em>${lab}</em></span>`).join("");
       legend.appendChild(key);
     }
-    cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 48, spiderfyOnMaxZoom: true });
+    cluster = L.markerClusterGroup({
+      showCoverageOnHover: false,
+      maxClusterRadius: 48,
+      spiderfyOnMaxZoom: true,
+      iconCreateFunction: clusterIcon,
+    });
     map.addLayer(cluster);
     ringLayer = L.layerGroup().addTo(map);
     compLayer = L.layerGroup().addTo(map);
@@ -342,6 +347,25 @@
 
   function colorFor(band) {
     return band === "high" ? "#3dcc7a" : band === "medium" ? "#e0b33a" : band === "low" ? "#e15b4d" : "#7a8792";
+  }
+
+  function clusterIcon(group) {
+    const markers = group.getAllChildMarkers();
+    let best = null;
+    let bestBand = null;
+    markers.forEach((m) => {
+      const s = m.options._score;
+      if (s == null) return;
+      if (best == null || s > best) {
+        best = s;
+        bestBand = m.options._band;
+      }
+    });
+    const color = colorFor(bestBand);
+    const n = group.getChildCount();
+    const scoreLabel = best != null ? Math.round(best) : "–";
+    const html = `<div class="cluster-pin" style="background:${color}" title="Best score ${scoreLabel} · ${n} sites"><strong>${scoreLabel}</strong><span>${n}</span></div>`;
+    return L.divIcon({ className: "cluster-pin-wrap", html, iconSize: [40, 40], iconAnchor: [20, 20] });
   }
 
   const STATION_BRANDS = [
@@ -409,7 +433,8 @@
     rows.forEach((rec) => {
       const c = coordsOf(rec);
       if (!c) return;
-      const m = L.marker([c.lat, c.lon], { icon: markerIcon(rec), title: rec.title });
+      const sc = scored(rec);
+      const m = L.marker([c.lat, c.lon], { icon: markerIcon(rec), title: rec.title, _score: finiteNumber(sc.overall), _band: sc.band });
       m.on("click", () => selectListing(rec.id, { fromMap: true }));
       cluster.addLayer(m);
       markersById.set(rec.id, m);
