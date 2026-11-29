@@ -343,8 +343,6 @@
     const saved = localStorage.getItem("tgsf-basemap");
     const start = baseLayers[saved] ? saved : "osm";
     currentBase = baseLayers[start].addTo(map);
-    const picker = document.querySelector(".basemap-toggle select");
-    if (picker) picker.value = start;
     const legend = document.querySelector(".map-legend");
     if (legend && !legend.querySelector(".brand-key")) {
       const key = document.createElement("div");
@@ -367,6 +365,7 @@
 
     const picker = document.querySelector(".basemap-toggle select");
     if (picker) {
+      picker.value = start;
       picker.addEventListener("change", () => {
         const next = baseLayers[picker.value];
         if (!next || next === currentBase) return;
