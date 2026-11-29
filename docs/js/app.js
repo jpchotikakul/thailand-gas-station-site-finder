@@ -312,7 +312,7 @@
       key.innerHTML = [
         ["ptt", "PTT"], ["bcp", "บางจาก"], ["shell", "Shell"], ["pt", "PT"],
         ["esso", "Esso"], ["caltex", "Caltex"], ["susco", "Susco"],
-      ].map(([k, lab]) => `<span class="brand-key-item">${BRAND_MARKS[k]}<em>${lab}</em></span>`).join("");
+      ].map(([k, lab]) => `<span class="brand-key-item"><img src="img/brands/${k}.png" alt="" width="16" height="16"><em>${lab}</em></span>`).join("");
       legend.appendChild(key);
     }
     cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 48, spiderfyOnMaxZoom: true });
@@ -364,22 +364,23 @@
     return { key: "unknown", label: "FUEL" };
   }
 
-  const BRAND_MARKS = {
-    ptt: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/><path fill="#1d6fd4" d="M20 5c1.2 5.2 3.2 7.4 5.2 9.2 2.2 2 4.6 3.6 4.6 7.6 0 5.4-4.4 9.2-9.8 9.2S10.2 27.2 10.2 21.8c0-2.6 1.1-4.4 2.4-6.4 1.2 2.6 2.8 3.6 4.6 3.6-.6-3.4-.2-6.6 2.8-14z"/><path fill="#e23b32" d="M20 15.2c1.6 3.2 4.4 4.4 4.4 7.6 0 2.6-2 4.6-4.4 4.6s-4.4-2-4.4-4.6c0-3.2 2.8-4.4 4.4-7.6z"/></svg>`,
-    bcp: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#fff" stroke="#6fbe44" stroke-width="2.5"/><path fill="#2f9e44" d="M20 8c5.2 5.4 9 9.2 9 14.2A9 9 0 0 1 11 22.2C11 17.2 14.8 13.4 20 8z"/><path fill="#b5d84a" d="M20 8c3.6 6.2 7.2 9.6 7.2 14.2A7.2 7.2 0 0 1 20 29.4V8z"/><circle cx="20" cy="24.5" r="2.4" fill="#f5a623"/></svg>`,
-    shell: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/><path fill="#ffcd00" stroke="#e10600" stroke-width="1.5" d="M20 32c-7.4 0-12-5.2-12-11.2 0-3.2 1.6-5.6 3.6-7.6 1.2 2.6 2.6 3.2 3.8.6 1.2 2.4 2.6 3 4.6.2 1.6 2.6 3.2 2.4 4.4-.2 1.4 2.8 2.8 2.2 4-.4 2 1.8 3.6 4.2 3.6 7.4 0 6-4.6 11.2-12 11.2z"/><path fill="none" stroke="#e10600" stroke-width="1.15" d="M20 30V14.5M15.2 28.5c-.8-5-0.2-9 1.2-12.2M24.8 28.5c.8-5 .2-9-1.2-12.2"/></svg>`,
-    pt: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/><path fill="none" stroke="#2eae4e" stroke-width="4.5" stroke-linecap="round" d="M30 10.5A14 14 0 1 0 30 29.5"/><text x="20" y="24.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="800" fill="#e10600">PT</text></svg>`,
-    esso: `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="18" ry="12.5" fill="#e10600"/><ellipse cx="20" cy="20" rx="15.5" ry="10" fill="none" stroke="#fff" stroke-width="1.2"/><text x="20" y="24" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" font-weight="700" fill="#fff">Esso</text></svg>`,
-    caltex: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#e10600"/><polygon fill="#fff" points="20,6.5 23.2,15.2 32.5,15.6 25.2,21.4 27.6,30.4 20,25.2 12.4,30.4 14.8,21.4 7.5,15.6 16.8,15.2"/></svg>`,
-    susco: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#0b4ea2"/><path fill="#e10600" d="M20 8c2 4 5 5.5 5 9.2A5 5 0 0 1 15 17.2c0-2 1-3.2 2-4.6.6 1.6 1.6 2.2 2.6 2.2-.2-2.2 0-4.2.4-6.8z"/><text x="20" y="29" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="800" fill="#fff">SUSCO</text></svg>`,
-    pure: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#1f8f4e"/><circle cx="20" cy="16" r="6" fill="#f5c518"/><text x="20" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="800" fill="#fff">PURE</text></svg>`,
-    unknown: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#4b5563"/><rect x="16" y="10" width="8" height="12" rx="1.5" fill="#fff"/><rect x="14" y="21" width="12" height="3" rx="1" fill="#fff"/><rect x="18.2" y="14" width="1.6" height="5" fill="#4b5563"/></svg>`,
+  const BRAND_FILES = {
+    ptt: "img/brands/ptt.png",
+    bcp: "img/brands/bcp.png",
+    shell: "img/brands/shell.png",
+    pt: "img/brands/pt.png",
+    esso: "img/brands/esso.png",
+    caltex: "img/brands/caltex.png",
+    susco: "img/brands/susco.png",
+    pure: "img/brands/fuel.png",
+    other: "img/brands/fuel.png",
+    unknown: "img/brands/fuel.png",
   };
 
   function stationIcon(s) {
     const b = stationBrand(s);
-    const mark = BRAND_MARKS[b.key] || BRAND_MARKS.unknown;
-    const html = `<div class="brand-logo">${mark}</div>`;
+    const src = BRAND_FILES[b.key] || BRAND_FILES.unknown;
+    const html = `<div class="brand-logo"><img src="${src}" alt="${escapeAttr(b.label)}" width="36" height="36"></div>`;
     return L.divIcon({
       className: "brand-pin-wrap",
       html,
